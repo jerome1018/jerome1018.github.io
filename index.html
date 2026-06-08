@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>小可爱的健身打卡</title>
+<title>小宝宝的健身打卡</title>
 <style>
 :root {
   --pink-100: #FFF0F5;
@@ -77,29 +77,74 @@ body {
   transition: transform 0.2s;
 }
 
-/* ===== Progress Dashboard ===== */
+/* ===== Dashboard ===== */
 .dashboard { text-align: center; }
-.progress-ring-wrap {
+.puppy-display-wrap {
   position: relative;
-  width: 130px;
-  height: 130px;
-  margin: 0 auto 12px;
+  margin: 0 auto 8px;
 }
-.progress-ring {
-  transform: rotate(-90deg);
-  width: 130px; height: 130px;
+.puppy-display {
+  width: 120px;
+  height: 120px;
+  border-radius: 20px;
+  object-fit: contain;
+  background: var(--pink-100);
+  padding: 8px;
+  transition: all 0.4s ease;
 }
-.progress-ring .bg { fill:none; stroke:#FFE4E1; stroke-width:10; }
-.progress-ring .fill { fill:none; stroke:#FF69B4; stroke-width:10; stroke-linecap:round; transition: stroke-dashoffset 0.6s ease; }
-.progress-center {
-  position: absolute;
-  top:50%; left:50%;
-  transform: translate(-50%,-50%);
+.puppy-display.celebrating {
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  background: #FFF9C4;
+}
+.puppy-display-info {
+  margin-top: 4px;
+}
+.puppy-display-info .amount {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--pink-400);
+}
+.puppy-display-info .countdown {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* ===== Week Progress Bar ===== */
+.week-progress-wrap {
+  margin-top: 10px;
   text-align: center;
 }
-.progress-center .amount { font-size: 24px; font-weight: 700; color: var(--pink-400); }
-.progress-center .goal { font-size: 11px; color: var(--text-light); }
-.progress-center .percent { font-size: 11px; color: var(--gold); font-weight: 600; }
+.week-progress-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: #EEE;
+  overflow: hidden;
+  display: flex;
+  max-width: 260px;
+  margin: 0 auto;
+}
+.week-progress-base {
+  height: 100%;
+  background: linear-gradient(90deg, #A5D6A7, #66BB6A);
+  border-radius: 5px 0 0 5px;
+  transition: width 0.5s ease;
+}
+.week-progress-bonus {
+  height: 100%;
+  background: linear-gradient(90deg, #F48FB1, #FF69B4);
+  border-radius: 0 5px 5px 0;
+  transition: width 0.5s ease;
+}
+.week-progress-label {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+.week-progress-label.overachieved {
+  color: var(--pink-400);
+  font-weight: 600;
+}
 
 .dashboard-stats {
   display: flex;
@@ -175,28 +220,13 @@ body {
 }
 .undo-link.show { opacity: 1; }
 
-/* ===== Animation Area ===== */
-.animation-area {
-  position: relative;
-  height: 0;
-  overflow: visible;
+/* ===== Check-in Feedback ===== */
+.checkin-feedback {
   display: flex;
   justify-content: center;
+  margin-top: 10px;
+  min-height: 36px;
 }
-.puppy-anim {
-  position: absolute;
-  bottom: 0;
-  transform: translateY(40px);
-  opacity: 0;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  text-align: center;
-  pointer-events: none;
-}
-.puppy-anim.active {
-  transform: translateY(0);
-  opacity: 1;
-}
-.puppy-anim svg { width: 80px; height: 80px; }
 .puppy-speech {
   background: white;
   border-radius: 14px;
@@ -205,31 +235,10 @@ body {
   font-weight: 600;
   color: var(--pink-500);
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  position: relative;
-  margin-top: -10px;
-  display: inline-block;
-  animation: popIn 0.3s 0.3s both;
+  display: none;
+  animation: popIn 0.3s ease both;
 }
-.puppy-speech::after {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0; height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 6px solid white;
-}
-.sparkles {
-  position: absolute;
-  pointer-events: none;
-}
-.sparkle {
-  position: absolute;
-  font-size: 16px;
-  animation: sparkleAnim 1.2s ease-out both;
-}
+.puppy-speech.show { display: inline-block; }
 
 /* ===== Weekly Status ===== */
 .week-strip {
@@ -540,21 +549,24 @@ details.rules summary::before {
         </path>
       </svg>
     </div>
-    <h1>小可爱的健身打卡</h1>
-    <div class="subtitle">目标 ¥500 · 截止 2026.09.01</div>
+    <h1>小宝宝的健身打卡</h1>
+    <div class="subtitle">截止 2026.09.01</div>
   </div>
 
-  <!-- Progress Dashboard -->
+  <!-- Dashboard -->
   <div class="card dashboard" id="dashboard">
-    <div class="progress-ring-wrap">
-      <svg class="progress-ring" viewBox="0 0 130 130">
-        <circle class="bg" cx="65" cy="65" r="55"/>
-        <circle class="fill" id="progressCircle" cx="65" cy="65" r="55"/>
-      </svg>
-      <div class="progress-center">
+    <div class="puppy-display-wrap">
+      <img class="puppy-display" id="puppyDisplay" src="normal.GIF" alt="线条小狗" />
+      <div class="puppy-display-info">
         <div class="amount" id="totalAmount">¥0</div>
-        <div class="goal">目标 ¥500</div>
-        <div class="percent" id="progressPercent">0%</div>
+        <div class="countdown" id="countdown">距离截止还有 85 天</div>
+        <div class="week-progress-wrap" id="weekProgressWrap">
+          <div class="week-progress-bar">
+            <div class="week-progress-base" id="weekProgressBase"></div>
+            <div class="week-progress-bonus" id="weekProgressBonus"></div>
+          </div>
+          <div class="week-progress-label" id="weekProgressLabel">本周进度 0/3</div>
+        </div>
       </div>
     </div>
     <div class="dashboard-stats">
@@ -562,9 +574,9 @@ details.rules summary::before {
         <div class="val" id="weekCount">0/3</div>
         <div class="lbl">本周打卡</div>
       </div>
-      <div class="dash-stat" id="weekLevelStat">
-        <div class="val" id="weekLevel">-</div>
-        <div class="lbl">本周等级</div>
+      <div class="dash-stat" id="monthLevelStat">
+        <div class="val" id="monthLevelVal">-</div>
+        <div class="lbl">本月等级</div>
       </div>
       <div class="dash-stat" id="amnestyStat">
         <div class="val" id="amnestyRemain">3/3</div>
@@ -586,26 +598,8 @@ details.rules summary::before {
       </button>
     </div>
     <div class="undo-link" id="undoLink" onclick="handleUndo()">↩ 撤销上次打卡</div>
-    <div class="animation-area">
-      <div class="puppy-anim" id="puppyAnim">
-        <div class="sparkles" id="sparkles"></div>
-        <svg viewBox="0 0 100 100">
-          <ellipse cx="50" cy="68" rx="18" ry="14" fill="none" stroke="#8B7E74" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="50" cy="42" r="15" fill="none" stroke="#8B7E74" stroke-width="2.5"/>
-          <path d="M38 30 Q30 16 40 24" fill="none" stroke="#8B7E74" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M62 30 Q70 16 60 24" fill="none" stroke="#8B7E74" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="44" cy="40" r="2.2" fill="#8B7E74"/>
-          <circle cx="56" cy="40" r="2.2" fill="#8B7E74"/>
-          <ellipse cx="50" cy="46" rx="3" ry="2" fill="#8B7E74"/>
-          <path d="M46 48 Q50 53 54 48" fill="none" stroke="#8B7E74" stroke-width="1.5" stroke-linecap="round"/>
-          <ellipse cx="40" cy="80" rx="5" ry="3" fill="none" stroke="#8B7E74" stroke-width="2" stroke-linecap="round"/>
-          <ellipse cx="60" cy="80" rx="5" ry="3" fill="none" stroke="#8B7E74" stroke-width="2" stroke-linecap="round"/>
-          <path d="M66 62 Q78 50 74 40" fill="none" stroke="#8B7E74" stroke-width="2.5" stroke-linecap="round">
-            <animateTransform attributeName="transform" type="rotate" values="-8 66 62;12 66 62;-8 66 62" dur="0.6s" repeatCount="indefinite"/>
-          </path>
-        </svg>
-        <div class="puppy-speech" id="puppySpeech"></div>
-      </div>
+    <div class="checkin-feedback" id="checkinFeedback">
+      <div class="puppy-speech" id="puppySpeech"></div>
     </div>
   </div>
 
@@ -619,6 +613,7 @@ details.rules summary::before {
   <!-- Monthly Stats -->
   <div class="card" id="monthCard">
     <div style="font-size:15px;font-weight:700;color:var(--pink-500);margin-bottom:10px;">📊 本月统计 · <span id="monthLabel"></span></div>
+    <div class="month-level-info" id="monthLevelInfo" style="text-align:center;margin-bottom:10px;font-size:13px;color:var(--text-light);"></div>
     <div class="monthly-grid">
       <div class="monthly-item"><div class="val positive" id="monthReward">¥0</div><div class="lbl">奖励</div></div>
       <div class="monthly-item"><div class="val negative" id="monthPenalty">¥0</div><div class="lbl">罚金</div></div>
@@ -632,7 +627,7 @@ details.rules summary::before {
       </div>
       <span id="amnestyLabel">0/3</span>
     </div>
-    <div class="month-badge" id="monthBadge">🌟 月度全勤达成！你是打卡女王！👑</div>
+    <div class="month-badge" id="monthBadge">🌟 月度全勤达成！坚持就是胜利！👑</div>
   </div>
 
   <!-- Calendar -->
@@ -649,18 +644,18 @@ details.rules summary::before {
   <details class="rules">
     <summary>📋 打卡规则</summary>
     <div class="rules-content">
-      <div class="rule-item"><span class="rule-icon">🏊</span> 每周游泳1次 + 健身2-3次</div>
-      <div class="rule-item"><span class="rule-icon">⭐</span> 每周3次 = 全勤 Level 1 → +¥20 + 盲盒小礼品</div>
-      <div class="rule-item"><span class="rule-icon">🚀</span> 每多1次 = 升1级 → +¥20</div>
+      <div class="rule-item"><span class="rule-icon">🏊</span> 每周游泳1次 + 健身2-3次（每周最低3次）</div>
+      <div class="rule-item"><span class="rule-icon">⭐</span> 每月每周都达标 = 全勤 Level 1 → +¥20 + 盲盒小礼品</div>
+      <div class="rule-item"><span class="rule-icon">🚀</span> 每有一周打到4次+ → 升1级 → +¥20（月最高5级=¥100）</div>
       <div class="rule-item"><span class="rule-icon">🛡️</span> 每月3次赦免（缺勤不扣钱）</div>
-      <div class="rule-item"><span class="rule-icon">💸</span> 第4次起缺勤 = 每级罚¥20（给我😏）</div>
-      <div class="rule-item"><span class="rule-icon">🎯</span> 累计目标 ¥500 · 截止 2026年9月1日</div>
-      <div class="rule-item"><span class="rule-icon">🎁</span> 每周全勤就有盲盒小礼品！</div>
+      <div class="rule-item"><span class="rule-icon">💸</span> 第4次起缺勤 = 每次罚¥20（给我😏）</div>
+      <div class="rule-item"><span class="rule-icon">⚠️</span> 9月1日前申请终止 → 罚金 ¥500</div>
+      <div class="rule-item"><span class="rule-icon">🎁</span> 每月全勤就有盲盒小礼品！</div>
     </div>
   </details>
 
   <!-- Footer -->
-  <div class="footer">💕 made with love · 小可爱专属</div>
+  <div class="footer">💕 made with love · 小宝宝专属</div>
 
 </div>
 
@@ -672,7 +667,7 @@ details.rules summary::before {
   <div class="celebrate-card">
     <div class="big-emoji">🌟</div>
     <h2 id="celebrateTitle">月度全勤达成！</h2>
-    <p id="celebrateMsg">你就是打卡女王！👑✨</p>
+    <p id="celebrateMsg">坚持就是胜利！👑✨</p>
     <button onclick="closeCelebrate()">太棒啦！🎉</button>
   </div>
 </div>
@@ -680,11 +675,13 @@ details.rules summary::before {
 <script>
 // ============ DATA LAYER ============
 const STORAGE_KEY = 'fitness_checkin_data';
-const GOAL_AMOUNT = 500;
+const PENALTY_AMOUNT = 500;
 const DEADLINE = new Date('2026-09-01');
 const WEEKLY_TARGET = 3;
 const MONTHLY_AMNESTY = 3;
 const START_DATE = new Date('2026-06-08');
+const CELEBRATION_IMAGES = ['IMG_1605.GIF', 'IMG_1606.GIF', 'IMG_1607.GIF'];
+const DEFAULT_IMAGE = 'normal.GIF';
 
 function loadData() {
   try {
@@ -793,13 +790,12 @@ function computeMonthStats(monthKey) {
   const [y, m] = monthKey.split('-').map(Number);
   const weeks = getWeeksInMonth(y, m - 1);
 
-  let totalReward = 0;
   let totalShortfall = 0;
   let allWeeksFullAttendance = true;
   let completedWeeks = 0;
+  let extraWeeks = 0;  // weeks with >= 4 check-ins
 
   const now = new Date();
-  const todayKey = formatDate(now);
 
   for (const wk of weeks) {
     const ws = computeWeekStats(wk);
@@ -814,12 +810,16 @@ function computeMonthStats(monthKey) {
     const isWeekComplete = sunday <= now;
 
     if (isWeekComplete) {
-      totalReward += ws.reward;
       totalShortfall += ws.shortfall;
       completedWeeks++;
       if (!ws.fullAttendance) allWeeksFullAttendance = false;
+      if (ws.count >= 4) extraWeeks++;
     }
   }
+
+  // Monthly level: base Level 1 if all weeks full attendance, +1 per extra week (>=4)
+  const monthLevel = (completedWeeks > 0 && allWeeksFullAttendance) ? 1 + extraWeeks : 0;
+  const totalReward = monthLevel * 20;
 
   const amnestyUsed = Math.min(totalShortfall, MONTHLY_AMNESTY);
   const penaltyMisses = Math.max(0, totalShortfall - MONTHLY_AMNESTY);
@@ -832,7 +832,7 @@ function computeMonthStats(monthKey) {
     monthKey, totalReward, totalShortfall,
     amnestyUsed, amnestyRemaining: MONTHLY_AMNESTY - amnestyUsed,
     penaltyMisses, penalty, net,
-    isMonthFullAttendance, weeks
+    isMonthFullAttendance, monthLevel, completedWeeks, extraWeeks
   };
 }
 
@@ -849,10 +849,7 @@ function computeAllTimeStats() {
     totalAccumulated += ms.net;
   }
 
-  const progressPercent = Math.min(100, Math.round((totalAccumulated / GOAL_AMOUNT) * 100));
-  const goalReached = totalAccumulated >= GOAL_AMOUNT;
-
-  return { totalAccumulated, progressPercent, goalReached };
+  return { totalAccumulated };
 }
 
 // ============ ENCOURAGEMENTS ============
@@ -861,12 +858,12 @@ const encouragements = {
     '新的一周新的开始！💖',
     '这周也要元气满满哦！🌸',
     '加油加油你是最棒的！✨',
-    '目标500元冲冲冲！💪'
+    '新的一周冲冲冲！💪'
   ],
   firstCheckin: [
     '好的开始是成功的一半！🌟',
     '第一打卡厉害啦！💕',
-    '今天也是努力的小可爱！🐶'
+    '今天也是努力的小宝宝！🐶'
   ],
   oneMore: [
     '还差一次就全勤啦！🔥',
@@ -876,18 +873,18 @@ const encouragements = {
   fullAttendance: [
     '全勤达成 Level Up！🏆',
     '太厉害了这周全勤！🎉',
-    '你是我的骄傲！💖✨',
-    '全勤小公主！👸✨'
+    '太厉害了这周全勤！！💖✨',
+    '全勤达成 Level Up！！👸✨'
   ],
   extraCheckin: [
-    '超额完成！又多赚20元！🚀',
-    '天哪太强了！💰',
+    '这周4次！月等级+1！🚀',
+    '超额完成！又多赚20元！💰',
     '疯狂上分！Level UP！⬆️',
-    '这也太卷了吧！哈哈！😆💕'
+    '天哪太强了！月等级升啦！😆💕'
   ],
   monthFullAttendance: [
     '月度全勤太不可思议了！👑🌟',
-    '你就是打卡女王！💎✨',
+    '坚持就是胜利！💎✨',
     '这个月全勤！无敌了！🏆💖'
   ],
   default: [
@@ -912,13 +909,13 @@ function getWeeklyEncouragement(weekStats) {
   if (weekStats.count === 1) {
     return getEncouragement('firstCheckin');
   }
-  if (weekStats.count === WEEKLY_TARGET - 1) {
+  if (weekStats.count === 2) {
     return getEncouragement('oneMore');
   }
-  if (weekStats.count === WEEKLY_TARGET) {
+  if (weekStats.count === 3) {
     return getEncouragement('fullAttendance');
   }
-  if (weekStats.count > WEEKLY_TARGET) {
+  if (weekStats.count >= 4) {
     return getEncouragement('extraCheckin');
   }
   return getEncouragement('default');
@@ -947,43 +944,44 @@ function checkMonthlyCelebration() {
 }
 
 // ============ ANIMATIONS ============
-function triggerPuppyAnimation(context) {
-  const animEl = document.getElementById('puppyAnim');
-  const speechEl = document.getElementById('puppySpeech');
-  const sparklesEl = document.getElementById('sparkles');
+function updatePuppyDisplay() {
+  const img = document.getElementById('puppyDisplay');
+  const todayKey = formatDate(new Date());
+  const todayCheckins = data.checkins.filter(c => c.date === todayKey);
 
+  if (todayCheckins.length > 0) {
+    // Already checked in today — ensure we show a celebration image
+    const isCelebration = CELEBRATION_IMAGES.some(f => img.src.endsWith(f));
+    if (!isCelebration) {
+      img.src = CELEBRATION_IMAGES[Math.floor(Math.random() * CELEBRATION_IMAGES.length)];
+    }
+  } else {
+    img.src = DEFAULT_IMAGE;
+  }
+}
+
+function triggerCheckinCelebration(context) {
+  // Update the puppy image to a celebration GIF
+  const img = document.getElementById('puppyDisplay');
+  const randomImg = CELEBRATION_IMAGES[Math.floor(Math.random() * CELEBRATION_IMAGES.length)];
+  img.src = randomImg;
+  img.classList.remove('celebrating');
+  void img.offsetWidth;
+  img.classList.add('celebrating');
+
+  // Show speech bubble
+  const speechEl = document.getElementById('puppySpeech');
   const msg = getEncouragement(context);
   speechEl.textContent = msg;
+  speechEl.classList.remove('show');
+  void speechEl.offsetWidth;
+  speechEl.classList.add('show');
 
-  // Reset
-  animEl.classList.remove('active');
-  sparklesEl.innerHTML = '';
-
-  // Trigger reflow and animate
-  void animEl.offsetWidth;
-  animEl.classList.add('active');
-
-  // Sparkles
-  const sparkleEmojis = ['✨', '🌸', '💖', '💕', '🌟', '💫'];
-  for (let i = 0; i < 8; i++) {
-    const spark = document.createElement('span');
-    spark.className = 'sparkle';
-    spark.textContent = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
-    spark.style.setProperty('--sx', (Math.random() - 0.5) * 20 + 'px');
-    spark.style.setProperty('--sy', (Math.random() - 0.5) * 20 + 'px');
-    spark.style.setProperty('--ex', (Math.random() - 0.5) * 80 + 'px');
-    spark.style.setProperty('--ey', (Math.random() - 0.5) * 80 - 20 + 'px');
-    spark.style.left = (40 + Math.random() * 20) + 'px';
-    spark.style.top = (10 + Math.random() * 30) + 'px';
-    spark.style.animationDelay = (0.2 + Math.random() * 0.4) + 's';
-    sparklesEl.appendChild(spark);
-  }
-
-  // Auto-hide after 3.5s
-  clearTimeout(animEl._timeout);
-  animEl._timeout = setTimeout(() => {
-    animEl.classList.remove('active');
-  }, 3500);
+  // Auto-hide speech after 4s
+  clearTimeout(speechEl._timeout);
+  speechEl._timeout = setTimeout(() => {
+    speechEl.classList.remove('show');
+  }, 4000);
 }
 
 function triggerConfetti() {
@@ -1036,15 +1034,39 @@ function renderDashboard() {
   const monthKey = getMonthKey(now);
   const monthStats = computeMonthStats(monthKey);
 
-  // Progress ring
-  const circle = document.getElementById('progressCircle');
-  const circumference = 2 * Math.PI * 55;
-  const offset = circumference * (1 - stats.progressPercent / 100);
-  circle.style.strokeDasharray = circumference;
-  circle.style.strokeDashoffset = offset;
-
+  // Amount
   document.getElementById('totalAmount').textContent = '¥' + stats.totalAccumulated;
-  document.getElementById('progressPercent').textContent = stats.progressPercent + '%';
+
+  // Countdown
+  const daysLeft = Math.max(0, Math.ceil((DEADLINE - now) / (1000 * 60 * 60 * 24)));
+  document.getElementById('countdown').textContent =
+    '距离截止还有 ' + daysLeft + ' 天 · 终止罚金 ¥' + PENALTY_AMOUNT;
+
+  // Week progress bar
+  const baseCount = Math.min(weekStats.count, WEEKLY_TARGET);
+  const bonusCount = Math.max(0, weekStats.count - WEEKLY_TARGET);
+  const barMax = WEEKLY_TARGET + 2; // up to 5 slots visible
+  const basePct = (baseCount / barMax) * 100;
+  const bonusPct = (bonusCount / barMax) * 100;
+  document.getElementById('weekProgressBase').style.width = basePct + '%';
+  document.getElementById('weekProgressBonus').style.width = bonusPct + '%';
+
+  const progressLabel = document.getElementById('weekProgressLabel');
+  if (weekStats.count > WEEKLY_TARGET) {
+    progressLabel.textContent = '🔥 超额完成！本周 ' + weekStats.count + '/' + WEEKLY_TARGET + '（+' + bonusCount + '）';
+    progressLabel.className = 'week-progress-label overachieved';
+  } else if (weekStats.count === WEEKLY_TARGET) {
+    progressLabel.textContent = '✅ 本周达标 ' + weekStats.count + '/' + WEEKLY_TARGET;
+    progressLabel.className = 'week-progress-label';
+    progressLabel.style.color = '#4CAF50';
+  } else {
+    progressLabel.textContent = '本周进度 ' + weekStats.count + '/' + WEEKLY_TARGET;
+    progressLabel.className = 'week-progress-label';
+    progressLabel.style.color = '';
+  }
+
+  // Puppy image: show celebration image if checked in today, else default
+  updatePuppyDisplay();
 
   // Week stats
   document.getElementById('weekCount').textContent = weekStats.count + '/3';
@@ -1055,8 +1077,14 @@ function renderDashboard() {
     weekStatEl.classList.remove('full-attendance');
   }
 
-  const levelText = weekStats.level > 0 ? 'Lv.' + weekStats.level : '-';
-  document.getElementById('weekLevel').textContent = levelText;
+  const levelText = monthStats.monthLevel > 0 ? 'Lv.' + monthStats.monthLevel : '-';
+  document.getElementById('monthLevelVal').textContent = levelText;
+  const levelStatEl = document.getElementById('monthLevelStat');
+  if (monthStats.monthLevel > 1) {
+    levelStatEl.classList.add('full-attendance');
+  } else {
+    levelStatEl.classList.remove('full-attendance');
+  }
 
   // Amnesty
   document.getElementById('amnestyRemain').textContent = monthStats.amnestyRemaining + '/3';
@@ -1114,6 +1142,16 @@ function renderMonthlyStats() {
   document.getElementById('monthLabel').textContent =
     now.getFullYear() + '年' + (now.getMonth() + 1) + '月';
 
+  // Monthly level info
+  const levelInfo = document.getElementById('monthLevelInfo');
+  if (ms.monthLevel > 0) {
+    levelInfo.textContent = '本月 Lv.' + ms.monthLevel + ' · 达标周 ×' + ms.completedWeeks + ' · 超额周 ×' + ms.extraWeeks;
+    levelInfo.style.color = 'var(--pink-400)';
+  } else {
+    levelInfo.textContent = '尚未达成月全勤';
+    levelInfo.style.color = 'var(--text-light)';
+  }
+
   document.getElementById('monthReward').textContent = '+¥' + ms.totalReward;
   document.getElementById('monthPenalty').textContent = '-¥' + ms.penalty;
   const netEl = document.getElementById('monthNet');
@@ -1147,7 +1185,7 @@ function renderMonthlyStats() {
   // Monthly badge
   const badge = document.getElementById('monthBadge');
   if (ms.isMonthFullAttendance) {
-    badge.textContent = '🌟 月度全勤达成！你是打卡女王！👑';
+    badge.textContent = '🌟 月度全勤达成！坚持就是胜利！👑';
     badge.classList.add('show');
   } else {
     badge.classList.remove('show');
@@ -1274,12 +1312,13 @@ function handleCheckin(type) {
   const weekStats = computeWeekStats(weekKey);
   let context = 'default';
   if (weekStats.count === 1) context = 'firstCheckin';
-  else if (weekStats.count === WEEKLY_TARGET - 1) context = 'oneMore';
-  else if (weekStats.count === WEEKLY_TARGET) context = 'fullAttendance';
-  else if (weekStats.count > WEEKLY_TARGET) context = 'extraCheckin';
+  else if (weekStats.count === 2) context = 'oneMore';
+  else if (weekStats.count === 3) context = 'fullAttendance';
+  else if (weekStats.count === 4) context = 'extraCheckin';
+  else if (weekStats.count > 4) context = 'extraCheckin';
 
-  // Trigger puppy animation
-  triggerPuppyAnimation(context);
+  // Trigger celebration animation
+  triggerCheckinCelebration(context);
 
   // Show undo link for 5s
   const undoLink = document.getElementById('undoLink');
@@ -1306,7 +1345,7 @@ function handleCheckin(type) {
 }
 
 function handleUndo() {
-  if (checkinDisabled) return;  // Don't undo during animation
+  if (checkinDisabled) return;
   if (removeLastCheckin()) {
     data = loadData();
     renderAll();
@@ -1314,26 +1353,22 @@ function handleUndo() {
     undoLink.classList.remove('show');
     clearTimeout(undoTimeout);
 
-    // Hide puppy animation
-    const animEl = document.getElementById('puppyAnim');
-    animEl.classList.remove('active');
+    // Hide speech bubble and reset puppy image
+    document.getElementById('puppySpeech').classList.remove('show');
+    updatePuppyDisplay();
   }
 }
 
 // ============ INIT ============
 function init() {
-  // Check deadline
   const now = new Date();
   if (now >= DEADLINE) {
     document.getElementById('btnSwim').disabled = true;
     document.getElementById('btnGym').disabled = true;
     document.getElementById('btnSwim').textContent = '已截止';
     document.getElementById('btnGym').textContent = '已截止';
-    const allTime = computeAllTimeStats();
-    const msg = allTime.goalReached
-      ? '🎉 恭喜！目标¥500达成！你是最棒的！💖✨'
-      : '⏰ 打卡计划已于9月1日结束，感谢参与！💕';
-    document.getElementById('encouragement').textContent = msg;
+    document.getElementById('encouragement').textContent =
+      '⏰ 打卡计划已于9月1日结束，感谢参与！💕';
   }
 
   renderAll();
